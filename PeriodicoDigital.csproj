@@ -205,6 +205,8 @@
     <Compile Include="CapaDatos\Entidades\Noticia.cs" />
     <Compile Include="CapaDatos\PeriodicoContext.cs" />
     <Compile Include="CapaNegocio\AutorService.cs" />
+    <Compile Include="CapaNegocio\CategoriaService.cs" />
+    <Compile Include="CapaNegocio\NoticiaService.cs" />
     <Compile Include="CapaPresentacion\Views\Listado.aspx.cs">
       <DependentUpon>Listado.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
