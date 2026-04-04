@@ -1,5 +1,6 @@
 ﻿using PeriodicoDigital.CapaDatos;
 using PeriodicoDigital.CapaDatos.Entidades;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -21,7 +22,7 @@ namespace PeriodicoDigital.CapaNegocio
         }
 
         // LISTAR SOLO PUBLICADAS (para la portada)
-        public List<Noticia> ListarPublicadas()
+        public List<Noticia> ListarPublicadas(int? autorId, int? categoriaId)
         {
             using (var context = new PeriodicoContext())
             {
@@ -103,6 +104,17 @@ namespace PeriodicoDigital.CapaNegocio
                     .Where(n => n.CategoriaId == categoriaId && n.Estado == "Publicada")
                     .ToList();
             }
+        }
+
+        internal object ListarPublicadas()
+        {
+            throw new NotImplementedException();
+        }
+
+        internal object ListarTodo()
+        {
+            throw new NotImplementedException();
+
         }
     }
 }

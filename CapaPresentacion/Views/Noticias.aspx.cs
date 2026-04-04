@@ -1,0 +1,99 @@
+﻿using PeriodicoDigital.CapaDatos;
+using PeriodicoDigital.CapaDatos.Entidades;
+using PeriodicoDigital.CapaNegocio;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+
+namespace PeriodicoDigital.CapaPresentacion.Views
+{
+    public partial class Noticias : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!IsPostBack)
+            {
+                CargarCombos();
+                CargarGrid();
+            }
+        }
+        private void CargarGrid()
+        {
+            try
+            {
+                var service = new NoticiaService();
+                gvNoticias.DataSource = service.ListarTodo();
+                gvNoticias.DataBind();
+            }
+            catch (Exception ex)
+            {
+                MostrarAlerta("Error al cargar la lista: " + ex.Message);
+            }
+        }
+
+        private void CargarCombos()
+        {
+            using (var db = new PeriodicoContext())
+            {
+                var autores = db.Autores.ToList();
+                ddlAutor.DataSource = autores;
+                ddlAutor.DataTextField = "Nombre";
+                ddlAutor.DataValueField = "Id";
+                ddlAutor.DataBind();
+                ddlAutor.Items.Insert(0, new ListItem("-- Seleccione Autor --", ""));
+                var categorias = db.Categorias.ToList();
+                ddlCategoria.DataSource = categorias;
+                ddlCategoria.DataTextField = "Descripcion";
+                ddlCategoria.DataValueField = "Id";
+                ddlCategoria.DataBind();
+                ddlCategoria.Items.Insert(0, new ListItem("-- Seleccione Categoría --", ""));
+            }
+        }
+
+        protected void btnGuardarNoticia_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(ddlAutor.SelectedValue) || string.IsNullOrEmpty(ddlCategoria.SelectedValue))
+                {
+                    MostrarAlerta("Por favor, seleccione un Autor y una Categoría.");
+                    return;
+                }
+                var nuevaNoticia = new Noticia
+                {
+                    Titulo = txtNoticia.Text.Trim(),
+                    Contenido = txtContenido.Text.Trim(),
+                    AutorId = int.Parse(ddlAutor.SelectedValue),
+                    CategoriaId = int.Parse(ddlCategoria.SelectedValue),
+                    Estado = rblEstado.SelectedValue,
+                    FechaPublicacion = DateTime.Now
+                };
+                var service = new NoticiaService();
+                service.Insertar(nuevaNoticia);
+                LimpiarFormulario();
+                CargarGrid();
+                MostrarAlerta("Noticia guardada exitosamente.");
+            }
+            catch (Exception ex)
+            {
+                MostrarAlerta("Error al guardar la noticia: " + ex.Message);
+            }
+        }
+        private void LimpiarFormulario()
+        {
+            txtNoticia.Text = "";
+            txtContenido.Text = "";
+            ddlAutor.SelectedIndex = 0;
+            ddlCategoria.SelectedIndex = 0;
+            rblEstado.SelectedIndex = 0; 
+        }
+        private void MostrarAlerta(string mensaje)
+        {
+            string script = $"alert('{mensaje.Replace("'", "\\'")}');";
+            ScriptManager.RegisterStartupScript(this, GetType(), "alert", script, true);
+        }
+    }
+}
