@@ -10,6 +10,7 @@
     <link href="~/CapaPresentacion/css/site.css" rel="stylesheet" type="text/css" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
+    <script src="~/CapaPresentacion/js/site.js"></script>
 <body>
     <form runat="server">
         <asp:ScriptManager runat="server">
@@ -23,7 +24,7 @@
         <!-- ENCABEZADO -->
         <header class="header-master text-center py-4">
             <div class="container">
-                <h1 class="display-4 fw-bold" style="color: #004a99;">Periódico Virtual InfoWeb</h1>
+                <h1 class="display-4 fw-bold" style="color: #004a99;">Periódico Digital Nueva ERA</h1>
                 <p class="header-slogan">Tu fuente de noticias confiable</p>
             </div>
         </header>
@@ -63,7 +64,7 @@
 
         <!-- PIE DE PÁGINA -->
         <footer class="footer-master">
-            <p>Periódico Virtual InfoWeb &copy; 2025 | Programación III | UISIL</p>
+            <p>Periódico Virtual InfoWeb &copy; 2026 | Programación III | UISIL</p>
         </footer>
 
     </form>

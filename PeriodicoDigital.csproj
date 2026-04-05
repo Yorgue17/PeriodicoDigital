@@ -106,6 +106,8 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="CapaPresentacion\css\site.css" />
+    <Content Include="CapaPresentacion\js\site.js" />
     <Content Include="CapaPresentacion\Views\Autores\CrearAutor.aspx" />
     <Content Include="CapaPresentacion\Views\Autores\EditarAutor.aspx" />
     <Content Include="CapaPresentacion\Views\Autores\ListadoAutores.aspx" />
@@ -205,9 +207,10 @@
     <Compile Include="CapaNegocio\AutorService.cs" />
     <Compile Include="CapaNegocio\CategoriaService.cs" />
     <Compile Include="CapaNegocio\NoticiaService.cs" />
-    <Compile Include="CapaPresentacion\CategoriaController.cs" />
+    <Compile Include="CapaPresentacion\Controllers\CategoriaController.cs" />
     <Compile Include="CapaPresentacion\Controllers\AutoController.cs" />
     <Compile Include="CapaPresentacion\Controllers\NoticiaController.cs" />
+    <Compile Include="CapaPresentacion\Models\NoticiaViewModel.cs" />
     <Compile Include="CapaPresentacion\Views\Autores\CrearAutor.aspx.cs">
       <DependentUpon>CrearAutor.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -299,9 +302,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="CapaPresentacion\css\" />
-    <Folder Include="CapaPresentacion\js\" />
-    <Folder Include="CapaPresentacion\Models\" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
