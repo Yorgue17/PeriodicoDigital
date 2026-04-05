@@ -1,26 +1,60 @@
-﻿<%@ Page Title="" Page Language="C#" MasterPageFile="~/CapaPresentacion/Views/Site.Master" AutoEventWireup="true" CodeBehind="Inicio.aspx.cs" Inherits="PeriodicoDigital.CapaPresentacion.Views.Inicio" %>
+﻿<%@ Page Title="Inicio" Language="C#" 
+    MasterPageFile="~/CapaPresentacion/Site.Master" 
+    AutoEventWireup="true" 
+    CodeBehind="Inicio.aspx.cs" 
+    Inherits="PeriodicoDigital.CapaPresentacion.Views.Inicio" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <div class="contenido-wrapper">
-    <h2>Inicio</h2>
-        <br />
-        <div class="ddl-group">
-            <asp:DropDownList ID="ddlAutor" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlAutor_SelectedIndexChanged" Height="28px" Width="172px">
-            </asp:DropDownList>
-            <asp:DropDownList ID="ddlCategoria" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlCategoria_SelectedIndexChanged" Height="37px" Width="188px">
-            </asp:DropDownList>
+
+    <h2 class="titulo-pagina">📰 Últimas Noticias</h2>
+
+    <%-- FILTROS --%>
+    <div class="contenedor-seccion mb-3">
+        <div class="form-row-dos">
+            <div class="form-group">
+                <label>Filtrar por Autor</label>
+                <asp:DropDownList ID="ddlAutor" runat="server" 
+                    CssClass="form-control"
+                    AutoPostBack="true"
+                    OnSelectedIndexChanged="ddlAutor_SelectedIndexChanged" />
+            </div>
+            <div class="form-group">
+                <label>Filtrar por Categoría</label>
+                <asp:DropDownList ID="ddlCategoria" runat="server"
+                    CssClass="form-control"
+                    AutoPostBack="true"
+                    OnSelectedIndexChanged="ddlCategoria_SelectedIndexChanged" />
+            </div>
         </div>
-        <div class="contenedor-seccion">
-            <asp:GridView ID="gvNoticias" runat="server" AutoGenerateColumns="false" CssClass="tabla-inventario" Height="176px" Width="289px">
-                <HeaderStyle CssClass="tabla-header" />
-                <AlternatingRowStyle CssClass="tabla-row-alt" />
-                <Columns>
-                    <asp:BoundField DataField="Titulo" HeaderText="Título" />
-                    <asp:BoundField DataField="Autor.Nombre" HeaderText="Autor" />
-                    <asp:BoundField DataField="Categoria.Descripcion" HeaderText="Categoría" />
-                    <asp:BoundField DataField="FechaPublicacion" HeaderText="Fecha" DataFormatString="{0:dd/MM/yyyy}" />
-                </Columns>
-            </asp:GridView>
-        </div>
+        <asp:Button ID="btnLimpiar" runat="server" Text="🔄 Ver Todas"
+            OnClick="btnLimpiar_Click" CssClass="btn btn-secondary mt-2"
+            CausesValidation="false" />
     </div>
+
+    <%-- CONTADOR --%>
+    <asp:Label ID="lblConteo" runat="server" CssClass="text-muted mb-3 d-block" />
+
+    <%-- LISTADO DE NOTICIAS --%>
+    <asp:Repeater ID="rptNoticias" runat="server">
+        <ItemTemplate>
+            <div class="noticia-card">
+                <div class="noticia-titulo"><%# Eval("Titulo") %></div>
+                <div class="noticia-meta">
+                    ✍️ <strong><%# Eval("Autor.Nombre") %> <%# Eval("Autor.Apellidos") %></strong>
+                    &nbsp;|&nbsp;
+                    🗂️ <strong><%# Eval("Categoria.Nombre") %></strong>
+                    &nbsp;|&nbsp;
+                    📅 <%# Eval("FechaPublicacion", "{0:dd/MM/yyyy}") %>
+                </div>
+                <p class="mt-2"><%# Eval("Contenido") %></p>
+            </div>
+        </ItemTemplate>
+       
+    </asp:Repeater>
+
+    <%-- Mensaje cuando no hay resultados --%>
+    <asp:Label ID="lblSinResultados" runat="server" Visible="false"
+        Text="No se encontraron noticias con ese filtro."
+        CssClass="alert alert-info d-block" />
+
 </asp:Content>

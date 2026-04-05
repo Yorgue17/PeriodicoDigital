@@ -22,15 +22,18 @@ namespace PeriodicoDigital.CapaNegocio
         }
 
         // LISTAR SOLO PUBLICADAS (para la portada)
-        public List<Noticia> ListarPublicadas(int? autorId, int? categoriaId)
+        public List<Noticia> ListarPublicadas
         {
-            using (var context = new PeriodicoContext())
+            get
             {
-                return context.Noticias
-                    .Include(n => n.Autor)
-                    .Include(n => n.Categoria)
-                    .Where(n => n.Estado == "Publicada")
-                    .ToList();
+                using (var context = new PeriodicoContext())
+                {
+                    return context.Noticias
+                        .Include(n => n.Autor)
+                        .Include(n => n.Categoria)
+                        .Where(n => n.Estado == "Publicada")
+                        .ToList();
+                }
             }
         }
 
@@ -106,7 +109,7 @@ namespace PeriodicoDigital.CapaNegocio
             }
         }
 
-        internal object ListarPublicadas()
+        internal object ListarPublicada()
         {
             throw new NotImplementedException();
         }

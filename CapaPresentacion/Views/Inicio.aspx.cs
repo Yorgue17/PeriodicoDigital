@@ -1,94 +1,119 @@
-﻿using PeriodicoDigital.CapaDatos;
-using PeriodicoDigital.CapaNegocio;
+﻿using PeriodicoDigital.CapaNegocio;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
+using PeriodicoDigital.CapaDatos.Entidades;
 
 namespace PeriodicoDigital.CapaPresentacion.Views
 {
     public partial class Inicio : System.Web.UI.Page
     {
+        NoticiaService noticiaService = new NoticiaService();
+        AutorService autorService = new AutorService();
+        CategoriaService categoriaService = new CategoriaService();
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
-                CargarCombos();
-                cargarGrid();
+                CargarFiltros();
+                CargarNoticias();
             }
         }
 
-        private void cargarGrid()
+        // Carga los DropDownList de filtros
+        private void CargarFiltros()
         {
-            try
+            // Filtro de autores
+            ddlAutor.DataSource = autorService.Listar();
+            ddlAutor.DataTextField = "Nombre";
+            ddlAutor.DataValueField = "AutorId";
+            ddlAutor.DataBind();
+            ddlAutor.Items.Insert(0, new System.Web.UI.WebControls.ListItem("-- Todos los autores --", "0"));
+
+            // Filtro de categorías
+            ddlCategoria.DataSource = categoriaService.Listar();
+            ddlCategoria.DataTextField = "Nombre";
+            ddlCategoria.DataValueField = "CategoriaId";
+            ddlCategoria.DataBind();
+            ddlCategoria.Items.Insert(0, new System.Web.UI.WebControls.ListItem("-- Todas las categorías --", "0"));
+        }
+
+        // Carga todas las noticias publicadas
+        private void CargarNoticias()
+        {
+            List<Noticia> noticias = noticiaService.ListarPublicadas;
+            MostrarNoticias(noticias);
+        }
+
+        // Muestra las noticias en el Repeater
+        private void MostrarNoticias(List<Noticia> noticias)
+        {
+            if (noticias.Count == 0)
             {
-                var service = new NoticiaService();
-
-                gvNoticias.DataSource = service.ListarPublicadas();
-                gvNoticias.DataBind();
+                rptNoticias.Visible = false;
+                lblSinResultados.Visible = true;
             }
-            catch (Exception ex)
+            else
             {
-
-                MostrarAlerta("Error al cargar la lista: " + ex.Message);
+                rptNoticias.Visible = true;
+                lblSinResultados.Visible = false;
+                rptNoticias.DataSource = noticias;
+                rptNoticias.DataBind();
             }
+
+            lblConteo.Text = $"Mostrando {noticias.Count} noticia(s) publicada(s).";
         }
 
-        
-        private void CargarCombos()
-        {
-            using (var db = new PeriodicoContext())
-            {
-                // Aqui cargar a los autores
-                var autores = db.Autores.ToList();
-                ddlAutor.DataSource = autores;
-                ddlAutor.DataTextField = "Nombre";
-                ddlAutor.DataValueField = "Id";
-                ddlAutor.DataBind();
-                ddlAutor.Items.Insert(0, new ListItem("-- Filtrar por Autores --", ""));
-
-                // Aqui cargar las categorias
-                var categorias = db.Categorias.ToList();
-                ddlCategoria.DataSource = categorias;
-                ddlCategoria.DataTextField = "Descripcion";
-                ddlCategoria.DataValueField = "Id";
-                ddlCategoria.DataBind();
-                ddlCategoria.Items.Insert(0, new ListItem("-- Filtrar por categoria --", ""));
-            }
-        }
-
-        private void CargarNoticias(int? autorId, int? categoriaId)
-        {
-            var service = new NoticiaService();
-            gvNoticias.DataSource = service.ListarPublicadas(autorId, categoriaId);
-            gvNoticias.DataBind();
-        }
-
-
-        
-        private void AplicarFlitros()
-        {
-            int? autorId = string.IsNullOrEmpty(ddlAutor.SelectedValue) ? null : (int?)int.Parse(ddlAutor.SelectedValue);
-            int? categoriaId = string.IsNullOrEmpty(ddlCategoria.SelectedValue) ? null : (int?)int.Parse(ddlCategoria.SelectedValue);
-            CargarNoticias(autorId, categoriaId);
-        }
-
+        // Filtrar por autor
         protected void ddlAutor_SelectedIndexChanged(object sender, EventArgs e)
         {
-            AplicarFlitros();
+            // Resetear categoría
+            ddlCategoria.SelectedIndex = 0;
+
+            int autorId = int.Parse(ddlAutor.SelectedValue);
+            if (autorId == 0)
+            {
+                CargarNoticias();
+                return;
+            }
+
+            // Guardar filtro en Session
+            Session["FiltroAutor"] = autorId;
+            Session["FiltroCategoria"] = null;
+
+            var noticias = noticiaService.FiltrarPorAutor(autorId);
+            MostrarNoticias(noticias);
         }
 
+        // Filtrar por categoría
         protected void ddlCategoria_SelectedIndexChanged(object sender, EventArgs e)
         {
-            AplicarFlitros();
+            // Resetear autor
+            ddlAutor.SelectedIndex = 0;
+
+            int categoriaId = int.Parse(ddlCategoria.SelectedValue);
+            if (categoriaId == 0)
+            {
+                CargarNoticias();
+                return;
+            }
+
+            // Guardar filtro en Session
+            Session["FiltroCategoria"] = categoriaId;
+            Session["FiltroAutor"] = null;
+
+            var noticias = noticiaService.FiltrarPorCategoria(categoriaId);
+            MostrarNoticias(noticias);
         }
 
-        private void MostrarAlerta(string mensaje)
+        // Limpiar filtros
+        protected void btnLimpiar_Click(object sender, EventArgs e)
         {
-            string script = $"alert('{mensaje.Replace("'", "\\'")}');";
-            ScriptManager.RegisterStartupScript(this, GetType(), "alert", script, true);
+            Session["FiltroAutor"] = null;
+            Session["FiltroCategoria"] = null;
+            ddlAutor.SelectedIndex = 0;
+            ddlCategoria.SelectedIndex = 0;
+            CargarNoticias();
         }
     }
 }

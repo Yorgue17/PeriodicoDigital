@@ -18,7 +18,7 @@ namespace PeriodicoDigital.CapaDatos.Entidades
         public string Nombre { get; set; }
 
         [Column("Apellidos")]
-        public string Apellido { get; set; }
+        public string Apellidos { get; set; }
 
         [Column("Correo")]
         public string Correo { get; set; }
